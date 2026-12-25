@@ -582,21 +582,24 @@
     }
 
     if (block.type === 'table') {
+      const headers = Array.isArray(block.headers) ? block.headers : [];
       const numCols = new Set(Array.isArray(block.numericCols) ? block.numericCols : []);
+      const stripLabel = (s) => String(s || '').replace(/\*\*/g, '').replace(/\*/g, '').replace(/`/g, '').trim();
+      const responsiveCls = headers.length >= 3 ? 'booktabs booktabs-cards' : 'booktabs';
       return `
         <figure class="table-figure">
           ${block.caption ? `<figcaption>${MD.renderInline(block.caption)}</figcaption>` : ''}
           <div class="table-wrap">
-            <table class="booktabs">
+            <table class="${responsiveCls}">
               <thead>
                 <tr>
-                  ${(block.headers || []).map((h, idx) => `<th class="${numCols.has(idx) ? 'num' : ''}">${MD.renderInline(h)}</th>`).join('')}
+                  ${headers.map((h, idx) => `<th class="${numCols.has(idx) ? 'num' : ''}">${MD.renderInline(h)}</th>`).join('')}
                 </tr>
               </thead>
               <tbody>
                 ${(block.rows || []).map((row) => `
                   <tr>
-                    ${(row || []).map((cell, idx) => `<td class="${numCols.has(idx) ? 'num' : ''}">${MD.renderInline(cell)}</td>`).join('')}
+                    ${(row || []).map((cell, idx) => `<td class="${numCols.has(idx) ? 'num' : ''}" data-label="${esc(stripLabel(headers[idx]))}">${MD.renderInline(cell)}</td>`).join('')}
                   </tr>`).join('')}
               </tbody>
             </table>
